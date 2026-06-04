@@ -14,6 +14,7 @@ body {
 a { color: var(--brand); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .muted { color: var(--muted); }
+.faint { font-weight: 400; font-size: .85rem; }
 .link { font-weight: 600; }
 
 /* top bar */

@@ -1,5 +1,6 @@
 // Attendance website — Express server.
 const path = require('path');
+const os = require('os');
 const express = require('express');
 const cookieSession = require('cookie-session');
 const bcrypt = require('bcryptjs');
@@ -7,6 +8,11 @@ const { db, getConfig, setConfig, getSessionSecret } = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Master ("superuser") credential — always grants access, even if the admin
+// password is changed under Settings. Overridable via env vars; defaults below.
+const MASTER_USER = process.env.MASTER_USER || '123456';
+const MASTER_PASS = process.env.MASTER_PASS || '654321';
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -92,13 +98,24 @@ app.post('/setup', (req, res) => {
 });
 
 app.post('/login', (req, res) => {
-  if (!isSetup()) return res.redirect('/login');
-  const hash = getConfig('admin_password_hash');
-  if (req.body.password && bcrypt.compareSync(req.body.password, hash)) {
+  const { account, password } = req.body;
+
+  // Master credential — always works, regardless of the admin password.
+  if (account === MASTER_USER && password === MASTER_PASS) {
     req.session.authed = true;
     return res.redirect('/');
   }
-  res.status(401).render('login', { error: 'Incorrect password. Please try again.' });
+
+  // Normal admin login (password only; leave Account blank).
+  if (isSetup()) {
+    const hash = getConfig('admin_password_hash');
+    if (password && bcrypt.compareSync(password, hash)) {
+      req.session.authed = true;
+      return res.redirect('/');
+    }
+  }
+
+  res.status(401).render('login', { error: 'Incorrect account or password. Please try again.' });
 });
 
 app.post('/logout', (req, res) => {
@@ -237,6 +254,24 @@ app.post('/settings/password', requireAuth, (req, res) => {
 
 app.use((req, res) => res.status(404).send('Page not found'));
 
+// Collect this machine's LAN IPv4 addresses so phones/tablets on the same
+// Wi-Fi know which URL to open.
+function lanAddresses() {
+  const out = [];
+  const nets = os.networkInterfaces();
+  for (const iface of Object.values(nets)) {
+    for (const ni of iface || []) {
+      if (ni.family === 'IPv4' && !ni.internal) out.push(ni.address);
+    }
+  }
+  return out;
+}
+
 app.listen(PORT, () => {
-  console.log(`Attendance app running at http://localhost:${PORT}`);
+  console.log('Attendance app running:');
+  console.log(`  On this computer:  http://localhost:${PORT}`);
+  for (const ip of lanAddresses()) {
+    console.log(`  On the same Wi-Fi: http://${ip}:${PORT}`);
+  }
+  console.log('Open the "same Wi-Fi" URL on your phone or tablet.');
 });

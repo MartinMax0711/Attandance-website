@@ -4,6 +4,9 @@
     <h1>📋 Attendance</h1>
     <p class="muted">Enter the admin password to log in.</p>
     <% if (error) { %><div class="error"><%= error %></div><% } %>
+    <label>Account <span class="muted faint">(leave blank for admin)</span>
+      <input type="text" name="account" autocomplete="off">
+    </label>
     <label>Password<input type="password" name="password" autofocus required></label>
     <button type="submit">Log in</button>
   </form>
