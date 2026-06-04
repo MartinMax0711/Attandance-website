@@ -1,0 +1,10 @@
+<header class="topbar">
+  <div class="brand">📋 Attendance</div>
+  <nav>
+    <a href="/" class="<%= active === 'today' ? 'on' : '' %>">Today</a>
+    <a href="/roster" class="<%= active === 'roster' ? 'on' : '' %>">Roster</a>
+    <a href="/history" class="<%= active === 'history' ? 'on' : '' %>">History</a>
+    <a href="/settings" class="<%= active === 'settings' ? 'on' : '' %>">Settings</a>
+    <form method="post" action="/logout" class="logout"><button type="submit">Log out</button></form>
+  </nav>
+</header>

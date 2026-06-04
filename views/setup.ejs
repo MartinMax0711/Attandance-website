@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<div class="auth-wrap">
+  <form class="auth-card" method="post" action="/setup">
+    <h1>📋 Attendance</h1>
+    <p class="muted">First time here — set an admin password.</p>
+    <% if (error) { %><div class="error"><%= error %></div><% } %>
+    <label>Password<input type="password" name="password" autofocus required></label>
+    <label>Confirm password<input type="password" name="confirm" required></label>
+    <button type="submit">Create &amp; enter</button>
+  </form>
+</div>
+<%- include('partials/foot') %>

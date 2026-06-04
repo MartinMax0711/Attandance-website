@@ -1,0 +1,36 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<div class="page">
+  <div class="page-head">
+    <h1>Today's Attendance</h1>
+    <form class="date-form" method="get" action="/">
+      <label>Date
+        <input type="date" name="date" value="<%= date %>" onchange="this.form.submit()">
+      </label>
+      <% if (date === today) { %>
+        <span class="badge">Today</span>
+      <% } else { %>
+        <a class="link" href="/">Back to today</a>
+      <% } %>
+    </form>
+  </div>
+
+  <div class="counter"><strong id="present-count"><%= presentCount %></strong> present / <%= total %> total</div>
+
+  <% if (people.length === 0) { %>
+    <div class="empty">No one in the roster yet. <a href="/roster">Import a roster →</a></div>
+  <% } else { %>
+    <div class="people-grid" data-date="<%= date %>">
+      <% people.forEach(function (p) { %>
+        <div class="person <%= p.present ? 'present' : '' %>" data-id="<%= p.id %>">
+          <span class="pname"><%= p.name %></span>
+          <button class="mark-btn" type="button">
+            <span class="when-absent">Absent</span>
+            <span class="when-present">Present ✓</span>
+          </button>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

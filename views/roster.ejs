@@ -1,0 +1,67 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<div class="page">
+  <h1>Roster</h1>
+  <% if (msg) { %><div class="ok"><%= msg %></div><% } %>
+
+  <section class="card">
+    <h2>Add a person</h2>
+    <form method="post" action="/roster/add" class="row-form">
+      <input type="text" name="name" placeholder="Enter name" required>
+      <button type="submit">Add</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Bulk import</h2>
+    <p class="muted">One name per line (or paste CSV — the first column is used). You can also load a .txt / .csv file.</p>
+    <form method="post" action="/roster/import">
+      <input type="file" id="file-input" accept=".csv,.txt">
+      <textarea name="names" id="names-area" rows="6" placeholder="Alice&#10;Bob&#10;Charlie"></textarea>
+      <button type="submit">Import</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Current roster (<%= people.length %>)</h2>
+    <% if (people.length === 0) { %>
+      <p class="muted">No one yet — add or import above.</p>
+    <% } else { %>
+      <ul class="people-list">
+        <% people.forEach(function (p) { %>
+          <li>
+            <span><%= p.name %></span>
+            <form method="post" action="/roster/remove" onsubmit="return confirm('Remove this person from the roster? Their history is kept.')">
+              <input type="hidden" name="id" value="<%= p.id %>">
+              <button class="danger" type="submit">Remove</button>
+            </form>
+          </li>
+        <% }); %>
+      </ul>
+    <% } %>
+  </section>
+
+  <% if (removed.length) { %>
+    <section class="card">
+      <h2>Removed (<%= removed.length %>)</h2>
+      <ul class="people-list">
+        <% removed.forEach(function (p) { %>
+          <li>
+            <span class="muted"><%= p.name %></span>
+            <div class="actions">
+              <form method="post" action="/roster/restore">
+                <input type="hidden" name="id" value="<%= p.id %>">
+                <button type="submit">Restore</button>
+              </form>
+              <form method="post" action="/roster/delete" onsubmit="return confirm('Permanently delete this person? All of their attendance history will also be deleted. This cannot be undone.')">
+                <input type="hidden" name="id" value="<%= p.id %>">
+                <button class="danger" type="submit">Delete permanently</button>
+              </form>
+            </div>
+          </li>
+        <% }); %>
+      </ul>
+    </section>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

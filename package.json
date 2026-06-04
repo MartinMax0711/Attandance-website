@@ -1,0 +1,16 @@
+{
+  "name": "attendance-website",
+  "version": "1.0.0",
+  "description": "考勤网站 — 管理员密码登录后为名单点名",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.8.1",
+    "cookie-session": "^2.1.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2"
+  }
+}
